@@ -1,0 +1,25 @@
+name: A2 Core XNU platform dependency audit v13
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "a2core-ios12-platform-map-v13/**"
+      - ".github/workflows/a2core-xnu-platform-map-v13.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Checkout public XNU baseline
+        uses: actions/checkout@v4
+        with:
+          repository: apple-oss-distributions/xnu
+          ref: xnu-4903.270.47
+          path: external/xnu
+      - name: Audit startup hooks and boot arguments
+        run: python3 a2core-ios12-platform-map-v13/tools/platform_map_audit.py external/xnu
