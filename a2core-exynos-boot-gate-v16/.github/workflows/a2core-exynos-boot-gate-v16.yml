@@ -1,0 +1,19 @@
+name: A2 Core Exynos boot feasibility gate v16
+
+on:
+  push:
+    paths:
+      - 'a2core-exynos-boot-gate-v16/**'
+      - '.github/workflows/a2core-exynos-boot-gate-v16.yml'
+  workflow_dispatch:
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.x'
+      - name: Validate boot evidence record
+        run: python a2core-exynos-boot-gate-v16/tools/validate_boot_evidence.py

@@ -1,0 +1,12 @@
+{
+  "execution_state": "UNKNOWN",
+  "exception_level": "UNKNOWN",
+  "kernel_entry": null,
+  "fdt_address": null,
+  "fdt_size": null,
+  "ram_base": null,
+  "ram_size": null,
+  "mmu_state_known": false,
+  "cache_state_known": false,
+  "authoritative_source": false
+}

@@ -1,0 +1,79 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "A2 Core boot evidence",
+  "type": "object",
+  "required": [
+    "execution_state",
+    "exception_level",
+    "kernel_entry",
+    "fdt_address",
+    "fdt_size",
+    "ram_base",
+    "ram_size",
+    "mmu_state_known",
+    "cache_state_known",
+    "authoritative_source"
+  ],
+  "properties": {
+    "execution_state": {
+      "enum": [
+        "UNKNOWN",
+        "AARCH32",
+        "AARCH64"
+      ]
+    },
+    "exception_level": {
+      "enum": [
+        "UNKNOWN",
+        "EL1",
+        "EL2",
+        "EL3"
+      ]
+    },
+    "kernel_entry": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 0
+    },
+    "fdt_address": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 0
+    },
+    "fdt_size": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 0
+    },
+    "ram_base": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 0
+    },
+    "ram_size": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 0
+    },
+    "mmu_state_known": {
+      "type": "boolean"
+    },
+    "cache_state_known": {
+      "type": "boolean"
+    },
+    "authoritative_source": {
+      "type": "boolean"
+    }
+  },
+  "additionalProperties": false
+}
