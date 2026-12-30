@@ -1,0 +1,29 @@
+name: A2 Core XNU source configuration audit v11
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "a2core-ios12-xnu-audit-v11/**"
+      - ".github/workflows/a2core-xnu-source-audit-v11.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  audit-public-xnu-baseline:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout A2 Core port repository
+        uses: actions/checkout@v4
+
+      - name: Checkout public Apple XNU baseline
+        uses: actions/checkout@v4
+        with:
+          repository: apple-oss-distributions/xnu
+          ref: xnu-4903.270.47
+          path: external/xnu
+
+      - name: Audit ARM64 and machine configuration
+        run: |
+          python3 a2core-ios12-xnu-audit-v11/tools/audit_xnu_source.py external/xnu
