@@ -1,0 +1,26 @@
+name: A2 RMI4 parser host tests
+
+on:
+  push:
+    paths:
+      - "a2core-ios12-implementation-v9/**"
+      - ".github/workflows/a2-rmi4-parser.yml"
+  pull_request:
+    paths:
+      - "a2core-ios12-implementation-v9/**"
+      - ".github/workflows/a2-rmi4-parser.yml"
+  workflow_dispatch:
+
+jobs:
+  parser-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compile parser with strict warnings
+        run: |
+          cc -std=c11 -Wall -Wextra -Werror -pedantic \
+            a2core-ios12-implementation-v9/rmi4/a2_rmi4_f12_parser.c \
+            a2core-ios12-implementation-v9/tests/test_f12_parser.c \
+            -o /tmp/test_f12_parser
+      - name: Run parser tests
+        run: /tmp/test_f12_parser

@@ -1,0 +1,20 @@
+name: A2 Core implementation host checks
+on:
+  push:
+    paths:
+      - "a2core-ios12-implementation-v10/**"
+      - ".github/workflows/a2core-implementation-v10.yml"
+  pull_request:
+    paths:
+      - "a2core-ios12-implementation-v10/**"
+      - ".github/workflows/a2core-implementation-v10.yml"
+  workflow_dispatch:
+jobs:
+  host-checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          cd a2core-ios12-implementation-v10
+          make check
+      - run: python3 -m py_compile a2core-ios12-implementation-v10/tools/xnu_source_preflight.py
