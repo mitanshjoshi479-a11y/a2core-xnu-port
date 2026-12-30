@@ -1,0 +1,25 @@
+name: A2 Core XNU boot contract audit v12
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "a2core-ios12-boot-contract-v12/**"
+      - ".github/workflows/a2core-xnu-boot-contract-v12.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Checkout public XNU baseline
+        uses: actions/checkout@v4
+        with:
+          repository: apple-oss-distributions/xnu
+          ref: xnu-4903.270.47
+          path: external/xnu
+      - name: Audit boot contract evidence
+        run: python3 a2core-ios12-boot-contract-v12/tools/audit_boot_contract.py external/xnu
