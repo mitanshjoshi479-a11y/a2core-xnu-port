@@ -1,0 +1,17 @@
+name: A2 Core Exynos platform scaffold v14
+on:
+  push:
+    paths:
+      - 'a2core-exynos-platform-scaffold-v14/**'
+      - '.github/workflows/a2core-exynos-platform-scaffold-v14.yml'
+  workflow_dispatch:
+jobs:
+  contract-check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.x'
+      - name: Check platform contract scaffold
+        run: python a2core-exynos-platform-scaffold-v14/tools/check_contract.py
