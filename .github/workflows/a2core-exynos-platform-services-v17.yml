@@ -1,0 +1,23 @@
+name: A2 Core Exynos platform service map v17
+
+on:
+  push:
+    paths:
+      - 'a2core-exynos-platform-services-v17/**'
+      - '.github/workflows/a2core-exynos-platform-services-v17.yml'
+  workflow_dispatch:
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.x'
+      - name: Validate platform service matrix
+        run: python a2core-exynos-platform-services-v17/tools/validate_matrix.py
+      - name: Compile platform interface
+        run: |
+          printf '#include "a2core_platform_services.h"\nint main(void) { return 0; }\n' > /tmp/check.c
+          gcc -fsyntax-only -I a2core-exynos-platform-services-v17/include /tmp/check.c

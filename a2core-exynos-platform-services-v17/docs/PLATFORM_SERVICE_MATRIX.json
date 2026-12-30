@@ -1,0 +1,50 @@
+[
+  {
+    "service": "CPU and boot handoff",
+    "status": "DEVICE_REQUIRED",
+    "evidence": "Exynos 7870 uses ARMv8-capable Cortex-A53 cores",
+    "next_proof": "Verify actual boot execution state and exception level"
+  },
+  {
+    "service": "Memory",
+    "status": "SOURCE_EVIDENCE_INCOMPLETE",
+    "evidence": "Linux DTS describes RAM at 0x40000000",
+    "next_proof": "Verify reserved regions and live memory map"
+  },
+  {
+    "service": "UART console",
+    "status": "DEVICE_REQUIRED",
+    "evidence": "UART configuration not verified",
+    "next_proof": "Identify UART, clock, pinmux and board routing"
+  },
+  {
+    "service": "Timer",
+    "status": "SOURCE_EVIDENCE_INCOMPLETE",
+    "evidence": "Timer implementation not established",
+    "next_proof": "Identify timer frequency and interrupt"
+  },
+  {
+    "service": "GIC interrupts",
+    "status": "SOURCE_EVIDENCE_INCOMPLETE",
+    "evidence": "GIC generation not confirmed",
+    "next_proof": "Identify controller version and register layout"
+  },
+  {
+    "service": "GPIO and I2C",
+    "status": "SOURCE_EVIDENCE",
+    "evidence": "Samsung Linux sources describe Exynos I2C and Synaptics RMI4",
+    "next_proof": "Map controller and interrupt services"
+  },
+  {
+    "service": "Display",
+    "status": "SOURCE_EVIDENCE",
+    "evidence": "540x960 Synaptics TD4101 panel",
+    "next_proof": "Establish framebuffer and panel initialization"
+  },
+  {
+    "service": "Touch",
+    "status": "SOURCE_EVIDENCE_INCOMPLETE",
+    "evidence": "Synaptics RMI4 driver source identified",
+    "next_proof": "Verify exact F12 report layout and interrupt handling"
+  }
+]
