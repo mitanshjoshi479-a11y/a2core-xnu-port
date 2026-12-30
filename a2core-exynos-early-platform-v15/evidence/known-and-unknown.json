@@ -1,0 +1,45 @@
+{
+  "platform": "Samsung Galaxy A2 Core SM-A260G / Exynos 7870",
+  "known_from_prior_source_review": [
+    {
+      "item": "SoC family",
+      "value": "Exynos 7870",
+      "status": "SOURCE_EVIDENCE"
+    },
+    {
+      "item": "CPU architecture capability",
+      "value": "Cortex-A53 / ARMv8-capable",
+      "status": "SOURCE_EVIDENCE"
+    },
+    {
+      "item": "Linux DTS RAM description",
+      "value": "base 0x40000000, size 0x3f200000 (subject to reserved regions)",
+      "status": "SOURCE_EVIDENCE"
+    },
+    {
+      "item": "Display resolution",
+      "value": "540x960",
+      "status": "SOURCE_EVIDENCE"
+    },
+    {
+      "item": "Touch controller",
+      "value": "Synaptics TD4101 / RMI4",
+      "status": "SOURCE_EVIDENCE"
+    }
+  ],
+  "must_not_assume": [
+    "AArch64 boot handoff from the Samsung boot chain",
+    "UART base address, pinmux, clock, or board routing",
+    "Timer frequency or interrupt number",
+    "GIC generation and live configuration",
+    "XNU-compatible device-tree handoff",
+    "That Linux DTS values describe the live bootloader state"
+  ],
+  "device_required": [
+    "CPU execution state and exception level at kernel entry",
+    "MMU/cache state and translation regime",
+    "actual boot arguments and device-tree pointer",
+    "serial console wiring and early output",
+    "timer access and interrupt delivery"
+  ]
+}

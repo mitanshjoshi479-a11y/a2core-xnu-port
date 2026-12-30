@@ -1,0 +1,19 @@
+name: A2 Core Exynos early-platform v15 checks
+
+on:
+  push:
+    paths:
+      - 'a2core-exynos-early-platform-v15/**'
+      - '.github/workflows/a2core-exynos-early-platform-v15.yml'
+  workflow_dispatch:
+
+jobs:
+  package-check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.x'
+      - name: Validate platform contract package
+        run: python a2core-exynos-early-platform-v15/tools/check_package.py
