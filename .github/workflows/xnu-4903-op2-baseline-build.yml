@@ -11,19 +11,86 @@ permissions:
 
 jobs:
   build:
-    runs-on: macos-15
-    timeout-minutes: 90
+    runs-on: macos-14
+    timeout-minutes: 120
     steps:
       - uses: actions/checkout@v4
 
-      - name: Check Xcode
+      - name: Select Xcode
         run: |
+          set -euo pipefail
+          if [ -d /Applications/Xcode_15.4.app/Contents/Developer ]; then
+            sudo xcode-select -s /Applications/Xcode_15.4.app/Contents/Developer
+          fi
           xcodebuild -version
           xcrun --sdk macosx --show-sdk-path
 
-      - name: Fetch donor source
+      - name: Fetch XNU 4903 and matching dependencies
         run: |
-          git clone --depth 1 https://github.com/Veerhooda/xnu.git xnu/xnu-4903.270.47
+          set -euo pipefail
+          mkdir -p "$GITHUB_WORKSPACE/xnu" "$GITHUB_WORKSPACE/dependencies"
+          git clone --depth 1 https://github.com/Veerhooda/xnu.git "$GITHUB_WORKSPACE/xnu/xnu-4903.270.47"
+          cd "$GITHUB_WORKSPACE/dependencies"
+          curl -fL --retry 3 https://opensource.apple.com/tarballs/dtrace/dtrace-284.250.4.tar.gz -o dtrace.tar.gz
+          curl -fL --retry 3 https://opensource.apple.com/tarballs/AvailabilityVersions/AvailabilityVersions-33.200.7.tar.gz -o AvailabilityVersions.tar.gz
+          curl -fL --retry 3 https://opensource.apple.com/tarballs/libplatform/libplatform-177.270.1.tar.gz -o libplatform.tar.gz
+          curl -fL --retry 3 https://opensource.apple.com/tarballs/libdispatch/libdispatch-1008.270.1.tar.gz -o libdispatch.tar.gz
+          tar -xzf dtrace.tar.gz
+          tar -xzf AvailabilityVersions.tar.gz
+          tar -xzf libplatform.tar.gz
+          tar -xzf libdispatch.tar.gz
+
+      - name: Build and install DTrace CTF tools
+        run: |
+          set -euo pipefail
+          DEPS="$GITHUB_WORKSPACE/dependencies"
+          DTRACE="$DEPS/dtrace-284.250.4"
+          TOOLCHAIN="$(xcode-select -p)/Toolchains/XcodeDefault.xctoolchain"
+          mkdir -p "$DTRACE/obj" "$DTRACE/sym" "$DTRACE/dst" "$TOOLCHAIN/usr/local/bin"
+          xcodebuild install -sdk macosx -target ctfconvert -target ctfdump -target ctfmerge ARCHS="arm64 x86_64" VALID_ARCHS="arm64 x86_64" SRCROOT="$DTRACE" OBJROOT="$DTRACE/obj" SYMROOT="$DTRACE/sym" DSTROOT="$DTRACE/dst" CODE_SIGNING_ALLOWED=NO
+          for tool in ctfconvert ctfdump ctfmerge; do
+            found="$(find "$DTRACE/dst" -type f -name "$tool" -print -quit)"
+            test -n "$found"
+            install -m 755 "$found" "$TOOLCHAIN/usr/local/bin/$tool"
+          done
+          xcrun --sdk macosx -find ctfconvert
+          xcrun --sdk macosx -find ctfmerge
+
+      - name: Prepare legacy SDK headers and firehose support
+        run: |
+          set -euo pipefail
+          DEPS="$GITHUB_WORKSPACE/dependencies"
+          XNU="$GITHUB_WORKSPACE/xnu/xnu-4903.270.47"
+          SDK="$(xcrun --sdk macosx --show-sdk-path)"
+          AVAIL="$DEPS/AvailabilityVersions-33.200.7"
+          PLATFORM="$DEPS/libplatform-177.270.1"
+          DISPATCH="$DEPS/libdispatch-1008.270.1"
+          mkdir -p "$SDK/usr/local/include" "$SDK/usr/local/libexec"
+          make -C "$AVAIL" install SRCROOT="$AVAIL" OBJROOT="$AVAIL/obj" SYMROOT="$AVAIL/sym" DSTROOT="$AVAIL/dst"
+          sudo ditto "$AVAIL/dst/usr/local" "$SDK/usr/local"
+          sudo ditto "$PLATFORM/include" "$SDK/usr/local/include"
+          sudo ditto "$PLATFORM/private" "$SDK/usr/local/include"
+          touch "$XNU/libsyscall/os/thread_self_restrict.h"
+          mkdir -p "$XNU/BUILD/hdrs/obj" "$XNU/BUILD/hdrs/sym" "$XNU/BUILD/hdrs/dst"
+          make -C "$XNU" -j2 SRCROOT="$XNU" OBJROOT="$XNU/BUILD/hdrs/obj" SYMROOT="$XNU/BUILD/hdrs/sym" DSTROOT="$XNU/BUILD/hdrs/dst" SDKROOT="$SDK" ARCH_CONFIGS="X86_64 ARM64" installhdrs
+          xcodebuild installhdrs -project "$XNU/libsyscall/Libsyscall.xcodeproj" -sdk macosx ARCHS="x86_64" SRCROOT="$XNU/libsyscall" OBJROOT="$XNU/BUILD/hdrs/obj" SYMROOT="$XNU/BUILD/hdrs/sym" DSTROOT="$XNU/BUILD/hdrs/dst" CODE_SIGNING_ALLOWED=NO
+          sudo ditto "$XNU/BUILD/hdrs/dst" "$SDK"
+          mkdir -p "$DISPATCH/obj" "$DISPATCH/sym" "$DISPATCH/dst"
+          xcodebuild install -project "$DISPATCH/libdispatch.xcodeproj" -target libfirehose_kernel -sdk macosx ARCHS="x86_64" SRCROOT="$DISPATCH" OBJROOT="$DISPATCH/obj" SYMROOT="$DISPATCH/sym" DSTROOT="$DISPATCH/dst" CODE_SIGNING_ALLOWED=NO
+          if [ -d "$DISPATCH/dst/usr/local" ]; then
+            sudo ditto "$DISPATCH/dst/usr/local" "$SDK/usr/local"
+          fi
+          test -d "$SDK/usr/local/include/kernel"
+          echo "Legacy SDK dependency preparation passed."
+
+      - name: Export XNU component headers
+        run: |
+          set -euo pipefail
+          XNU="$GITHUB_WORKSPACE/xnu/xnu-4903.270.47"
+          SDK="$(xcrun --sdk macosx --show-sdk-path)"
+          mkdir -p "$XNU/BUILD/obj" "$XNU/BUILD/dst" "$XNU/BUILD/sym"
+          make -C "$XNU" -j2 SRCROOT="$XNU" OBJROOT="$XNU/BUILD/obj" SYMROOT="$XNU/BUILD/sym" DSTROOT="$XNU/BUILD/dst" SDKROOT="$SDK" ARCH_CONFIGS=ARM64 MACHINE_CONFIGS=MSM8994 ARCH_STRING_FOR_CURRENT_MACHINE_CONFIG=arm64 exporthdrs
+          test -d "$XNU/BUILD/obj/EXPORT_HDRS/libsa"
 
       - name: Build XNU donor kernel
         shell: bash
@@ -31,19 +98,7 @@ jobs:
           set -o pipefail
           XNU="$GITHUB_WORKSPACE/xnu/xnu-4903.270.47"
           SDK="$(xcrun --sdk macosx --show-sdk-path)"
-          mkdir -p "$XNU/BUILD/obj" "$XNU/BUILD/dst"
-          make -C "$XNU" -j2 \
-            SRCROOT="$XNU" \
-            OBJROOT="$XNU/BUILD/obj" \
-            DSTROOT="$XNU/BUILD/dst" \
-            SDKROOT="$SDK" \
-            ARCH_CONFIGS=ARM64 \
-            KERNEL_CONFIGS=DEVELOPMENT \
-            MACHINE_CONFIGS=MSM8994 \
-            ARCH_STRING_FOR_CURRENT_MACHINE_CONFIG=arm64 \
-            XCRUN=/usr/bin/xcrun \
-            BUILD_LTO=0 DO_CTFCONVERT=0 DO_CTFMERGE=0 \
-            2>&1 | tee xnu-donor-build.log
+          make -C "$XNU" -j2 SRCROOT="$XNU" OBJROOT="$XNU/BUILD/obj" SYMROOT="$XNU/BUILD/sym" DSTROOT="$XNU/BUILD/dst" SDKROOT="$SDK" ARCH_CONFIGS=ARM64 KERNEL_CONFIGS=DEVELOPMENT MACHINE_CONFIGS=MSM8994 ARCH_STRING_FOR_CURRENT_MACHINE_CONFIG=arm64 XCRUN=/usr/bin/xcrun BUILD_LTO=0 2>&1 | tee xnu-donor-build.log
 
       - name: Verify kernel
         run: |
@@ -52,7 +107,7 @@ jobs:
           file "$KERNEL"
           shasum -a 256 "$KERNEL"
 
-      - name: Upload build output
+      - name: Upload build output and diagnostics
         if: always()
         uses: actions/upload-artifact@v4
         with:
