@@ -49,8 +49,14 @@ jobs:
           curl -fL --retry 3 https://opensource.apple.com/tarballs/libdispatch/libdispatch-1008.270.1.tar.gz -o libdispatch.tar.gz
           mkdir -p AvailabilityVersions-33.200.7
           tar -xzf AvailabilityVersions.tar.gz --strip-components=1 -C AvailabilityVersions-33.200.7
+          echo "=== libplatform archive layout ==="
+          tar -tzf libplatform.tar.gz | head -80
+          echo "=== libdispatch archive layout ==="
+          tar -tzf libdispatch.tar.gz | head -40
           tar -xzf libplatform.tar.gz
           tar -xzf libdispatch.tar.gz
+          echo "=== extracted libplatform directories ==="
+          find . -maxdepth 5 -type d \\( -name include -o -name private \\) -print
 
       - name: Build and install DTrace CTF tools
         run: |
