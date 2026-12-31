@@ -40,7 +40,7 @@ jobs:
           marker = '#include "elftypes.h"'
           assert marker in s, "Expected ELF types include not found"
           if "#include <stdint.h>" not in s:
-              s = s.replace(marker, marker + "\\n#include <stdint.h>", 1)
+              s = s.replace(marker, marker + "\n#include <stdint.h>", 1)
           p.write_text(s)
           print("DTrace integer types header fixed.")
           PYFIX
