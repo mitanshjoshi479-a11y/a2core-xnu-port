@@ -59,7 +59,7 @@ jobs:
           TOOLCHAIN="$(xcode-select -p)/Toolchains/XcodeDefault.xctoolchain"
           mkdir -p "$DTRACE/obj" "$DTRACE/sym" "$DTRACE/dst" "$TOOLCHAIN/usr/local/bin"
           cd "$DTRACE"
-          xcodebuild install -sdk macosx -target ctfconvert -target ctfdump -target ctfmerge ARCHS="arm64 x86_64" VALID_ARCHS="arm64 x86_64" SRCROOT="$DTRACE" OBJROOT="$DTRACE/obj" SYMROOT="$DTRACE/sym" DSTROOT="$DTRACE/dst" CODE_SIGNING_ALLOWED=NO
+          xcodebuild install -sdk macosx -target ctfconvert -target ctfdump -target ctfmerge ARCHS="arm64 x86_64" VALID_ARCHS="arm64 x86_64" OTHER_CFLAGS="-I$DTRACE/compat/opensolaris/sys" SRCROOT="$DTRACE" OBJROOT="$DTRACE/obj" SYMROOT="$DTRACE/sym" DSTROOT="$DTRACE/dst" CODE_SIGNING_ALLOWED=NO
           for tool in ctfconvert ctfdump ctfmerge; do
             found="$(find "$DTRACE/dst" -type f -name "$tool" -print -quit)"
             test -n "$found"
