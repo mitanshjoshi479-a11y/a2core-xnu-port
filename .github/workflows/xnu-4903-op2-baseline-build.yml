@@ -32,6 +32,7 @@ jobs:
           git clone --depth 1 https://github.com/Veerhooda/xnu.git "$GITHUB_WORKSPACE/xnu/xnu-4903.270.47"
           cd "$GITHUB_WORKSPACE/dependencies"
           git clone --depth 1 --branch dtrace-284.250.4 https://github.com/apple-oss-distributions/dtrace.git "$GITHUB_WORKSPACE/dependencies/dtrace-284.250.4"
+          python3 -c 'import os; from pathlib import Path; p=Path(os.environ["GITHUB_WORKSPACE"])/"dependencies/dtrace-284.250.4/compat/opensolaris/sys/elf.h"; s=p.read_text(); marker="#include \\"elftypes.h\\""; assert marker in s; p.write_text(s.replace(marker, marker+"\\n#include <stdint.h>", 1))'
           curl -fL --retry 3 https://opensource.apple.com/tarballs/AvailabilityVersions/AvailabilityVersions-33.200.7.tar.gz -o AvailabilityVersions.tar.gz
           curl -fL --retry 3 https://opensource.apple.com/tarballs/libplatform/libplatform-177.270.1.tar.gz -o libplatform.tar.gz
           curl -fL --retry 3 https://opensource.apple.com/tarballs/libdispatch/libdispatch-1008.270.1.tar.gz -o libdispatch.tar.gz
