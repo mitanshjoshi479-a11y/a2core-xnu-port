@@ -47,7 +47,8 @@ jobs:
           curl -fL --retry 3 https://opensource.apple.com/tarballs/AvailabilityVersions/AvailabilityVersions-33.200.7.tar.gz -o AvailabilityVersions.tar.gz
           curl -fL --retry 3 https://opensource.apple.com/tarballs/libplatform/libplatform-177.270.1.tar.gz -o libplatform.tar.gz
           curl -fL --retry 3 https://opensource.apple.com/tarballs/libdispatch/libdispatch-1008.270.1.tar.gz -o libdispatch.tar.gz
-          tar -xzf AvailabilityVersions.tar.gz
+          mkdir -p AvailabilityVersions-33.200.7
+          tar -xzf AvailabilityVersions.tar.gz --strip-components=1 -C AvailabilityVersions-33.200.7
           tar -xzf libplatform.tar.gz
           tar -xzf libdispatch.tar.gz
 
