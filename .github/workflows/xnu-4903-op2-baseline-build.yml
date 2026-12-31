@@ -56,7 +56,7 @@ jobs:
           tar -xzf libplatform.tar.gz
           tar -xzf libdispatch.tar.gz
           echo "=== extracted libplatform directories ==="
-          find . -maxdepth 5 -type d \\( -name include -o -name private \\) -print
+          find . -type d | grep -E "/(include|private)$" | head -80 || true
 
       - name: Build and install DTrace CTF tools
         run: |
