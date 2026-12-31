@@ -1,0 +1,63 @@
+name: XNU 4903 donor kernel build
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - ".github/workflows/xnu-4903-op2-baseline-build.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: macos-15
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check Xcode
+        run: |
+          xcodebuild -version
+          xcrun --sdk macosx --show-sdk-path
+
+      - name: Fetch donor source
+        run: |
+          git clone --depth 1 https://github.com/Veerhooda/xnu.git xnu/xnu-4903.270.47
+
+      - name: Build XNU donor kernel
+        shell: bash
+        run: |
+          set -o pipefail
+          XNU="$GITHUB_WORKSPACE/xnu/xnu-4903.270.47"
+          SDK="$(xcrun --sdk macosx --show-sdk-path)"
+          mkdir -p "$XNU/BUILD/obj" "$XNU/BUILD/dst"
+          make -C "$XNU" -j2 \
+            SRCROOT="$XNU" \
+            OBJROOT="$XNU/BUILD/obj" \
+            DSTROOT="$XNU/BUILD/dst" \
+            SDKROOT="$SDK" \
+            ARCH_CONFIGS=ARM64 \
+            KERNEL_CONFIGS=DEVELOPMENT \
+            MACHINE_CONFIGS=MSM8994 \
+            ARCH_STRING_FOR_CURRENT_MACHINE_CONFIG=arm64 \
+            XCRUN=/usr/bin/xcrun \
+            BUILD_LTO=0 DO_CTFCONVERT=0 DO_CTFMERGE=0 \
+            2>&1 | tee xnu-donor-build.log
+
+      - name: Verify kernel
+        run: |
+          KERNEL="xnu/xnu-4903.270.47/BUILD/obj/DEVELOPMENT_ARM64_MSM8994/kernel.development.msm8994"
+          test -s "$KERNEL"
+          file "$KERNEL"
+          shasum -a 256 "$KERNEL"
+
+      - name: Upload build output
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: xnu-4903-msm8994-donor
+          path: |
+            xnu/xnu-4903.270.47/BUILD/obj/DEVELOPMENT_ARM64_MSM8994/kernel.development.msm8994
+            xnu-donor-build.log
+          if-no-files-found: warn
