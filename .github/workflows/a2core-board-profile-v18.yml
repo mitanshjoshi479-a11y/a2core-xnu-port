@@ -1,0 +1,21 @@
+name: A2 Core board profile v18 validation
+on:
+  push:
+    paths:
+      - 'a2core-board-profile-v18/**'
+      - '.github/workflows/a2core-board-profile-v18.yml'
+  workflow_dispatch:
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.x'
+      - name: Validate A2 Core board profile
+        run: python a2core-board-profile-v18/tools/validate_profile.py
+      - name: Compile board profile header
+        run: |
+          printf '#include "a2core_board_profile.h"\nint main(void){return 0;}\n' > /tmp/check.c
+          gcc -std=c11 -Wall -Werror -fsyntax-only -I a2core-board-profile-v18/include /tmp/check.c

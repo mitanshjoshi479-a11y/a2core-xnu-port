@@ -1,0 +1,63 @@
+{
+  "device": "Samsung Galaxy A2 Core LTE",
+  "codename": "a2corelte",
+  "soc": "Samsung Exynos 7870",
+  "source": "Linux upstream device-tree patch v7, May 2025",
+  "memory": {
+    "base": "0x40000000",
+    "size": "0x3f200000",
+    "end_exclusive": "0x7f200000",
+    "status": "SOURCE_CONFIRMED"
+  },
+  "reserved": [
+    {
+      "name": "ramoops",
+      "base": "0x46800000",
+      "size": "0x8000",
+      "status": "SOURCE_CONFIRMED"
+    },
+    {
+      "name": "boot_framebuffer",
+      "base": "0x67000000",
+      "size": "0x1fa400",
+      "status": "SOURCE_CONFIRMED"
+    }
+  ],
+  "framebuffer": {
+    "base": "0x67000000",
+    "width": 540,
+    "height": 960,
+    "stride": 2160,
+    "bytes_per_pixel": 4,
+    "format": "a8r8g8b8",
+    "status": "SOURCE_CONFIRMED"
+  },
+  "console": {
+    "device": "serial2",
+    "status": "SOURCE_CONFIRMED",
+    "register_base": "UNKNOWN"
+  },
+  "touchscreen": {
+    "bus": "I2C6",
+    "address": "0x4b",
+    "compatible": "syna,rmi4-i2c",
+    "interrupt_gpio": "GPA0-6",
+    "interrupt_polarity": "ACTIVE_LOW",
+    "bus_frequency_hz": 400000,
+    "reset_delay_ms": 200,
+    "startup_delay_ms": 200,
+    "f01_register": "0x01",
+    "f12_register": "0x12",
+    "max_x": 539,
+    "max_y": 959,
+    "status": "SOURCE_CONFIRMED"
+  },
+  "unverified": [
+    "Live bootloader memory map and reserved regions",
+    "UART register base, clock and pinmux",
+    "GIC version and register layout",
+    "Timer frequency and interrupt routing",
+    "Actual CPU exception level at boot handoff",
+    "Samsung bootloader compatibility with XNU 4903"
+  ]
+}
