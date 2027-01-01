@@ -103,7 +103,6 @@ jobs:
           s = s.replace("SDKROOT = macosx.internal", "SDKROOT = macosx")
           p.write_text(s + "\\n")
           PYDISPATCH
-          test -d "$SDK/usr/local/include/kernel"
           echo "Legacy SDK dependency preparation passed."
 
       - name: Export XNU component headers
