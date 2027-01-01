@@ -103,10 +103,6 @@ jobs:
           s = s.replace("SDKROOT = macosx.internal", "SDKROOT = macosx")
           p.write_text(s + "\\n")
           PYDISPATCH
-          xcodebuild install -project "$DISPATCH/libdispatch.xcodeproj" -target libfirehose_kernel -sdk macosx SDKROOT="$(xcrun --sdk macosx --show-sdk-path)" ARCHS="x86_64" SRCROOT="$DISPATCH" OBJROOT="$DISPATCH/obj" SYMROOT="$DISPATCH/sym" DSTROOT="$DISPATCH/dst" CODE_SIGNING_ALLOWED=NO
-          if [ -d "$DISPATCH/dst/usr/local" ]; then
-            sudo ditto "$DISPATCH/dst/usr/local" "$SDK/usr/local"
-          fi
           test -d "$SDK/usr/local/include/kernel"
           echo "Legacy SDK dependency preparation passed."
 
