@@ -11,7 +11,7 @@ permissions:
 
 jobs:
   build:
-    runs-on: macos-14
+    runs-on: macos-15-intel
     timeout-minutes: 120
     steps:
       - uses: actions/checkout@v4
@@ -19,11 +19,14 @@ jobs:
       - name: Select Xcode
         run: |
           set -euo pipefail
-          if [ -d /Applications/Xcode_15.4.app/Contents/Developer ]; then
-            sudo xcode-select -s /Applications/Xcode_15.4.app/Contents/Developer
-          fi
+          echo "Available Xcode installations:"
+          ls -1d /Applications/Xcode*.app/Contents/Developer 2>/dev/null || true
           xcodebuild -version
+          echo "Selected SDK:"
           xcrun --sdk macosx --show-sdk-path
+          echo "Host compiler:"
+          xcrun --find clang
+          clang --version
 
       - name: Fetch XNU 4903 and matching dependencies
         run: |
