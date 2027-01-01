@@ -94,7 +94,11 @@ jobs:
           sudo ditto "$PLATFORM/private" "$SDK/usr/local/include"
           touch "$XNU/libsyscall/os/thread_self_restrict.h"
           mkdir -p "$XNU/BUILD/hdrs/obj" "$XNU/BUILD/hdrs/sym" "$XNU/BUILD/hdrs/dst"
-          make -C "$XNU" -j2 SRCROOT="$XNU" OBJROOT="$XNU/BUILD/hdrs/obj" SYMROOT="$XNU/BUILD/hdrs/sym" DSTROOT="$XNU/BUILD/hdrs/dst" SDKROOT="$SDK" ARCH_CONFIGS=ARM64 MACHINE_CONFIGS=MSM8994 ARCH_STRING_FOR_CURRENT_MACHINE_CONFIG=arm64 installhdrs
+          make -C "$XNU" -j2 SRCROOT="$XNU" OBJROOT="$XNU/BUILD/hdrs/obj" SYMROOT="$XNU/BUILD/hdrs/sym" DSTROOT="$XNU/BUILD/hdrs/dst" SDKROOT="$SDK" HOST_SDKROOT_RESOLVED="$RUNNER_TEMP/host-sdk" ARCH_CONFIGS=ARM64 MACHINE_CONFIGS=MSM8994 ARCH_STRING_FOR_CURRENT_MACHINE_CONFIG=arm64 installhdrs
+          HOST_SDK="$RUNNER_TEMP/host-sdk"
+          rm -rf "$HOST_SDK"
+          ditto "$SDK" "$HOST_SDK"
+          echo "Pristine host SDK preserved at $HOST_SDK"
           sudo ditto "$XNU/BUILD/hdrs/dst" "$SDK"
           mkdir -p "$DISPATCH/obj" "$DISPATCH/sym" "$DISPATCH/dst"
           python3 - "$DISPATCH/xcodeconfig/libdispatch.xcconfig" <<'PYDISPATCH'
@@ -114,7 +118,7 @@ jobs:
           XNU="$GITHUB_WORKSPACE/xnu/xnu-4903.270.47"
           SDK="$(xcrun --sdk macosx --show-sdk-path)"
           mkdir -p "$XNU/BUILD/obj" "$XNU/BUILD/dst" "$XNU/BUILD/sym"
-          make -C "$XNU" -j2 SRCROOT="$XNU" OBJROOT="$XNU/BUILD/obj" SYMROOT="$XNU/BUILD/sym" DSTROOT="$XNU/BUILD/dst" SDKROOT="$SDK" ARCH_CONFIGS=ARM64 MACHINE_CONFIGS=MSM8994 ARCH_STRING_FOR_CURRENT_MACHINE_CONFIG=arm64 exporthdrs
+          make -C "$XNU" -j2 SRCROOT="$XNU" OBJROOT="$XNU/BUILD/obj" SYMROOT="$XNU/BUILD/sym" DSTROOT="$XNU/BUILD/dst" SDKROOT="$SDK" HOST_SDKROOT_RESOLVED="$RUNNER_TEMP/host-sdk" ARCH_CONFIGS=ARM64 MACHINE_CONFIGS=MSM8994 ARCH_STRING_FOR_CURRENT_MACHINE_CONFIG=arm64 exporthdrs
           test -d "$XNU/BUILD/obj/EXPORT_HDRS/libsa"
 
       - name: Build XNU donor kernel
