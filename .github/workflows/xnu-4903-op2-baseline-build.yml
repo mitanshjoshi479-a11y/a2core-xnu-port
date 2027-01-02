@@ -127,6 +127,22 @@ jobs:
           test -n "$HEADER"
           echo "Verified exported header: $HEADER"
 
+      - name: Diagnose kernel SDK headers
+        shell: bash
+        run: |
+          set -euo pipefail
+          SDK="$(xcrun --sdk macosx --show-sdk-path)"
+          XNU="$GITHUB_WORKSPACE/xnu/xnu-4903.270.47"
+          echo "=== SDK kernel include ==="
+          ls -la "$SDK/usr/local/include" || true
+          find "$SDK/usr/local/include" -maxdepth 3 -type f | head -100 || true
+          echo "=== XNU installed header output ==="
+          find "$XNU/BUILD/hdrs/dst" -maxdepth 5 -type d | head -100 || true
+          echo "=== Exported libsa files ==="
+          find "$XNU/BUILD/obj/EXPORT_HDRS/libsa" -maxdepth 3 -type f -print 2>/dev/null || true
+          echo "=== SDK kernel directory status ==="
+          test -d "$SDK/usr/local/include/kernel" && echo PRESENT || echo MISSING
+
       - name: Build XNU donor kernel
         shell: bash
         run: |
