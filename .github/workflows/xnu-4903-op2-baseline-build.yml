@@ -35,7 +35,8 @@ jobs:
           git clone --depth 1 https://github.com/Veerhooda/xnu.git "$GITHUB_WORKSPACE/xnu/xnu-4903.270.47"
           python3 - <<'PYC11'
           from pathlib import Path
-          p = Path("$GITHUB_WORKSPACE/xnu/xnu-4903.270.47/makedefs/MakeInc.def")
+          import os
+p = Path(os.environ["GITHUB_WORKSPACE"]) / "xnu/xnu-4903.270.47/makedefs/MakeInc.def"
           s = p.read_text()
           old = "CFLAGS_GEN = $(DEBUG_CFLAGS) -nostdinc"
           new = "CFLAGS_GEN = $(DEBUG_CFLAGS) -std=gnu11 -nostdinc"
