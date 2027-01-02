@@ -36,13 +36,18 @@ jobs:
           python3 - <<'PYC11'
           from pathlib import Path
           import os
+          import re
           p = Path(os.environ["GITHUB_WORKSPACE"]) / "xnu/xnu-4903.270.47/makedefs/MakeInc.def"
           s = p.read_text()
           old = "CFLAGS_GEN = $(DEBUG_CFLAGS) -nostdinc"
           new = "CFLAGS_GEN = $(DEBUG_CFLAGS) -std=gnu11 -nostdinc"
           assert s.count(old) == 1, "CFLAGS_GEN definition did not match; stopping."
-          p.write_text(s.replace(old, new, 1))
-          print("Patched XNU CFLAGS_GEN to GNU C11.")
+          s = s.replace(old, new, 1)
+          m = re.search(r"(CFLAGS\\s*=\\s*\\$\\(CFLAGS_GEN\\).*?^\\s*\\$\\(DEFINES\\))", s, re.M | re.S)
+          assert m, "Final CFLAGS expression not found; stopping."
+          s = s[:m.end()] + " -std=gnu11" + s[m.end():]
+          p.write_text(s)
+          print("Patched C11 at the end of final XNU CFLAGS.")
           PYC11
           cd "$GITHUB_WORKSPACE/dependencies"
           git clone --depth 1 --branch dtrace-284.250.4 https://github.com/apple-oss-distributions/dtrace.git "$GITHUB_WORKSPACE/dependencies/dtrace-284.250.4"
