@@ -39,7 +39,7 @@ jobs:
           p = Path(os.environ["GITHUB_WORKSPACE"]) / "xnu/xnu-4903.270.47/makedefs/MakeInc.def"
           s = p.read_text()
           old = "-fsigned-bitfields $(OTHER_CFLAGS)"
-          new = "-fsigned-bitfields $(OTHER_CFLAGS) -std=gnu11"
+          new = "-fsigned-bitfields $(OTHER_CFLAGS) -std=gnu11 -Wno-error=pre-c11-compat -Wno-error=declaration-after-statement"
           assert s.count(old) == 1, "CFLAGS_GEN ending did not match; stopping."
           s = s.replace(old, new, 1)
           p.write_text(s)
