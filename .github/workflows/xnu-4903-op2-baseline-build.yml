@@ -120,11 +120,12 @@ jobs:
           SDK="$(xcrun --sdk macosx --show-sdk-path)"
           mkdir -p "$XNU/BUILD/obj" "$XNU/BUILD/dst" "$XNU/BUILD/sym"
           make -C "$XNU" -j2 SRCROOT="$XNU" OBJROOT="$XNU/BUILD/obj" SYMROOT="$XNU/BUILD/sym" DSTROOT="$XNU/BUILD/dst" SDKROOT="$SDK" HOST_SDKROOT="$RUNNER_TEMP/host-sdk" ARCH_CONFIGS=ARM64 MACHINE_CONFIGS=MSM8994 ARCH_STRING_FOR_CURRENT_MACHINE_CONFIG=arm64 exporthdrs
-          echo "=== Exported header output ==="
-          find "$XNU/BUILD/dst" -maxdepth 5 -type d | head -80
-          test -d "$XNU/BUILD/dst/usr/local/include"
-          test -n "$(find "$XNU/BUILD/dst/usr/local/include" -type f -name '*.h' -print -quit)"
-          echo "XNU component header export verified."
+          echo "=== XNU exported component headers ==="
+          test -d "$XNU/BUILD/obj/EXPORT_HDRS"
+          find "$XNU/BUILD/obj/EXPORT_HDRS" -maxdepth 3 -type d | head -80
+          HEADER="$(find "$XNU/BUILD/obj/EXPORT_HDRS" -type f -name '*.h' -print -quit)"
+          test -n "$HEADER"
+          echo "Verified exported header: $HEADER"
 
       - name: Build XNU donor kernel
         shell: bash
