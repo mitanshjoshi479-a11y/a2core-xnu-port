@@ -151,7 +151,7 @@ jobs:
           SDK="$(xcrun --sdk macosx --show-sdk-path)"
           mkdir -p "$XNU/BUILD/obj/EXPORT_HDRS/libsa"
           sudo mkdir -p "$SDK/usr/local/include/kernel"
-          make -C "$XNU" -j2 SRCROOT="$XNU" OBJROOT="$XNU/BUILD/obj" SYMROOT="$XNU/BUILD/sym" DSTROOT="$XNU/BUILD/dst" SDKROOT="$SDK" ARCH_CONFIGS=ARM64 KERNEL_CONFIGS=DEVELOPMENT MACHINE_CONFIGS=MSM8994 ARCH_STRING_FOR_CURRENT_MACHINE_CONFIG=arm64 XCRUN=/usr/bin/xcrun BUILD_LTO=0 OTHER_CFLAGS="-std=gnu11" 2>&1 | tee xnu-donor-build.log
+          make -C "$XNU" -j2 SRCROOT="$XNU" OBJROOT="$XNU/BUILD/obj" SYMROOT="$XNU/BUILD/sym" DSTROOT="$XNU/BUILD/dst" SDKROOT="$SDK" ARCH_CONFIGS=ARM64 KERNEL_CONFIGS=DEVELOPMENT MACHINE_CONFIGS=MSM8994 ARCH_STRING_FOR_CURRENT_MACHINE_CONFIG=arm64 XCRUN=/usr/bin/xcrun BUILD_LTO=0 DEBUG_CFLAGS="-g -std=gnu11" 2>&1 | tee xnu-donor-build.log
 
       - name: Verify kernel
         run: |
