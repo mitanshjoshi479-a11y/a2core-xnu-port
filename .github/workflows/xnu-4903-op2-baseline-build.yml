@@ -33,6 +33,16 @@ jobs:
           set -euo pipefail
           mkdir -p "$GITHUB_WORKSPACE/xnu" "$GITHUB_WORKSPACE/dependencies"
           git clone --depth 1 https://github.com/Veerhooda/xnu.git "$GITHUB_WORKSPACE/xnu/xnu-4903.270.47"
+          python3 - <<'PYC11'
+          from pathlib import Path
+          p = Path("$GITHUB_WORKSPACE/xnu/xnu-4903.270.47/makedefs/MakeInc.def")
+          s = p.read_text()
+          old = "CFLAGS_GEN = $(DEBUG_CFLAGS) -nostdinc"
+          new = "CFLAGS_GEN = $(DEBUG_CFLAGS) -std=gnu11 -nostdinc"
+          assert s.count(old) == 1, "CFLAGS_GEN definition did not match; stopping."
+          p.write_text(s.replace(old, new, 1))
+          print("Patched XNU CFLAGS_GEN to GNU C11.")
+          PYC11
           cd "$GITHUB_WORKSPACE/dependencies"
           git clone --depth 1 --branch dtrace-284.250.4 https://github.com/apple-oss-distributions/dtrace.git "$GITHUB_WORKSPACE/dependencies/dtrace-284.250.4"
           python3 - <<'PYFIX'
@@ -151,7 +161,7 @@ jobs:
           SDK="$(xcrun --sdk macosx --show-sdk-path)"
           mkdir -p "$XNU/BUILD/obj/EXPORT_HDRS/libsa"
           sudo mkdir -p "$SDK/usr/local/include/kernel"
-          make -C "$XNU" -j2 SRCROOT="$XNU" OBJROOT="$XNU/BUILD/obj" SYMROOT="$XNU/BUILD/sym" DSTROOT="$XNU/BUILD/dst" SDKROOT="$SDK" ARCH_CONFIGS=ARM64 KERNEL_CONFIGS=DEVELOPMENT MACHINE_CONFIGS=MSM8994 ARCH_STRING_FOR_CURRENT_MACHINE_CONFIG=arm64 XCRUN=/usr/bin/xcrun BUILD_LTO=0 DEBUG_CFLAGS="-g -std=gnu11" 2>&1 | tee xnu-donor-build.log
+          make -C "$XNU" -j2 SRCROOT="$XNU" OBJROOT="$XNU/BUILD/obj" SYMROOT="$XNU/BUILD/sym" DSTROOT="$XNU/BUILD/dst" SDKROOT="$SDK" ARCH_CONFIGS=ARM64 KERNEL_CONFIGS=DEVELOPMENT MACHINE_CONFIGS=MSM8994 ARCH_STRING_FOR_CURRENT_MACHINE_CONFIG=arm64 XCRUN=/usr/bin/xcrun BUILD_LTO=0 2>&1 | tee xnu-donor-build.log
 
       - name: Verify kernel
         run: |
