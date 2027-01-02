@@ -36,7 +36,7 @@ jobs:
           python3 - <<'PYC11'
           from pathlib import Path
           import os
-p = Path(os.environ["GITHUB_WORKSPACE"]) / "xnu/xnu-4903.270.47/makedefs/MakeInc.def"
+          p = Path(os.environ["GITHUB_WORKSPACE"]) / "xnu/xnu-4903.270.47/makedefs/MakeInc.def"
           s = p.read_text()
           old = "CFLAGS_GEN = $(DEBUG_CFLAGS) -nostdinc"
           new = "CFLAGS_GEN = $(DEBUG_CFLAGS) -std=gnu11 -nostdinc"
