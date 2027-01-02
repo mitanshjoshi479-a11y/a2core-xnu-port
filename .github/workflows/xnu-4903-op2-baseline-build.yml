@@ -39,7 +39,7 @@ jobs:
           p = Path(os.environ["GITHUB_WORKSPACE"]) / "xnu/xnu-4903.270.47/makedefs/MakeInc.def"
           s = p.read_text()
           old = "-fsigned-bitfields $(OTHER_CFLAGS)"
-          new = "-fsigned-bitfields $(OTHER_CFLAGS) -Wno-error=pre-c11-compat -Wno-error=declaration-after-statement -Wno-error=cast-function-type-strict -Wno-error=format -Wno-error=unused-but-set-variable -Wno-error=switch-default -Wno-error=unaligned-access -Wno-error=suggest-override -Wno-error=null-pointer-subtraction"
+          new = "-fsigned-bitfields $(OTHER_CFLAGS) -Wno-error=pre-c11-compat -Wno-error=declaration-after-statement -Wno-error=cast-function-type-strict -Wno-error=format -Wno-error=unused-but-set-variable -Wno-error=switch-default -Wno-error=unaligned-access -Wno-error=suggest-override -Wno-error=null-pointer-subtraction -Wno-error=suggest-destructor-override -Wno-error=void-pointer-to-enum-cast"
           assert s.count(old) == 1, "CFLAGS_GEN ending did not match; stopping."
           s = s.replace(old, new, 1)
           p.write_text(s)
